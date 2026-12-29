@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BRAculator — Bra Size Sister Size Calculator</title>
+<meta name="description" content="Work out a starting bra size from measurements. Explore sister sizes with the maths shown plainly.">
+<link rel="icon" href="favicon.ico">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#7c1d4e">
+<style>
+:root{--plum:#7c1d4e;--pink:#e7548c;--soft:#fff0f6;--ink:#2b1220;--muted:#7a5a6b;--card:#fff;--line:#f3c6d8}
+*{box-sizing:border-box}
+body{margin:0;font-family:Georgia,'Times New Roman',serif;background:linear-gradient(160deg,#fff7fa,#ffe3ef 55%,#ffd3e6);color:var(--ink);min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+header{text-align:center;padding:18px 0 8px}
+.logo{font-size:clamp(2.6rem,8vw,4.6rem);font-weight:900;letter-spacing:-.02em;color:var(--plum);line-height:1}
+.logo .bra{color:var(--pink)}
+.tag{color:var(--muted);font-style:italic;margin-top:8px;font-size:1.05rem}
+.dots{font-size:1.3rem;color:var(--pink);letter-spacing:.35em;margin-top:6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 10px 30px rgba(124,29,78,.10)}
+.card h2{margin:0 0 6px;color:var(--plum);font-size:1.35rem}
+.card p{color:var(--muted);line-height:1.55;margin:.4em 0 1em}
+label{display:block;font-weight:bold;margin:14px 0 6px;color:var(--plum)}
+input,select{width:100%;padding:12px 14px;font-size:1.1rem;border:2px solid var(--line);border-radius:12px;background:#fffafd;color:var(--ink);font-family:inherit}
+input:focus,select:focus{outline:3px solid #f9a8c9;border-color:var(--pink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.unitrow{display:flex;gap:10px;margin-top:6px}
+.unitrow button{flex:1}
+button{cursor:pointer;border:0;border-radius:999px;padding:12px 18px;font-family:inherit;font-size:1rem;font-weight:bold;background:var(--plum);color:#fff}
+button:hover{background:var(--pink)}
+button.ghost{background:#fff;color:var(--plum);border:2px solid var(--line)}
+button.ghost.on{background:var(--pink);color:#fff;border-color:var(--pink)}
+.big{width:100%;margin-top:18px;font-size:1.15rem;padding:15px}
+.result{text-align:center;margin-top:26px;background:var(--plum);color:#fff;border-radius:22px;padding:28px 20px;box-shadow:0 14px 34px rgba(124,29,78,.28)}
+.result .size{font-size:clamp(3rem,10vw,5rem);font-weight:900;line-height:1}
+.result .why{opacity:.92;line-height:1.6;max-width:640px;margin:12px auto 0}
+.result button{margin-top:16px;background:#fff;color:var(--plum)}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--plum)}
+tr.me td{background:var(--soft);font-weight:bold}
+.pill{display:inline-block;background:var(--soft);border:1px solid var(--line);color:var(--plum);border-radius:999px;padding:2px 10px;font-size:.85rem;font-weight:bold}
+.maths{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:18px;line-height:1.65}
+.maths h2{color:var(--plum);margin-top:0}
+.eq{font-size:clamp(1.3rem,4.5vw,2rem);font-weight:900;text-align:center;color:var(--plum);background:var(--soft);border-radius:14px;padding:16px 10px;margin:14px 0}
+ul{line-height:1.7;padding-left:1.2em}
+footer{text-align:center;color:var(--muted);margin-top:34px;font-size:.95rem;line-height:1.6}
+.note{font-size:.92rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="logo"><span class="bra">BRA</span>culator</div>
+<div class="dots">( . ) ( . )</div>
+<div class="tag">Sister sizes, measurements, maths shown plainly.</div>
+</header>
+<div class="grid">
+<section class="card">
+<h2>1 · From measurements</h2>
+<p>Tape level. Breathe normally. Snug under the bust. Gentle across the fullest part.</p>
+<div class="unitrow">
+<button type="button" id="unit-in" class="ghost on">Inches</button>
+<button type="button" id="unit-cm" class="ghost">Centimetres</button>
+</div>
+<label for="under">Underbust <span class="note">(band measurement)</span></label>
+<input id="under" type="number" inputmode="decimal" step="0.25" min="20" max="70" value="32">
+<label for="bust">Bust <span class="note">(fullest part)</span></label>
+<input id="bust" type="number" inputmode="decimal" step="0.25" min="20" max="80" value="35">
+<button type="button" class="big" id="calc">Calculate my starting size</button>
+<p class="note">British sizing. Result is a starting point. Brands vary. Comfort is the verdict.</p>
+</section>
+<section class="card">
+<h2>2 · From a known size</h2>
+<p>Pick a size. Sister sizes keep near enough the same cup volume on a different band.</p>
+<div class="row">
+<div><label for="band">Band</label><select id="band"></select></div>
+<div><label for="cup">Cup</label><select id="cup"></select></div>
+</div>
+<p style="margin-top:18px">Band too tight, cup feels right? Sister up.<br>Band too loose, cup feels right? Sister down.</p>
+<p class="note">Try 32C. Its sister is 34B. Same volume, wider frame.</p>
+</section>
+</div>
+<section class="result" aria-live="polite">
+<div class="note" style="color:#ffd3e6">Your starting size</div>
+<div class="size" id="size">32C</div>
+<div class="why" id="why"></div>
+<button type="button" id="share">Copy share link</button>
+</section>
+<section class="card" style="margin-top:18px">
+<h2>Sister sizes</h2>
+<p>Same cup volume. Different band. Different shape.</p>
+<table><thead><tr><th>Size</th><th>Band feel</th><th>Cup shape</th></tr></thead>
+<tbody id="sisters"></tbody></table>
+</section>
+<section class="maths">
+<h2>The maths, plainly</h2>
+<div class="eq">Band up 2 &nbsp;→&nbsp; cup down 1</div>
+<p>Cup letters are not fixed volumes. A cup letter describes a difference between bust measurement minus band measurement. Bigger band, bigger frame. Same letter on a bigger band holds more volume.</p>
+<ul>
+<li><strong>32C → 34B.</strong> Band grows 2 inches. Cup drops one letter. Volume stays near enough equal.</li>
+<li><strong>34B shape.</strong> Wider frame. Cup spreads wider. Projection forward is shallower.</li>
+<li><strong>32C shape.</strong> Firmer frame. Cup sits narrower. Projection forward is deeper.</li>
+<li><strong>Measurements.</strong> Underbust rounds to the nearest even band. Bust minus band gives the cup difference. 1 inch is A. 2 inches is B. 3 inches is C. 4 inches is D. British letters continue DD, E, F, FF, G onwards.</li>
+</ul>
+<h2>Fit checks</h2>
+<ul>
+<li>Band level front to back. Breathing stays easy.</li>
+<li>Cups contain without spilling. Gaping means shape mismatch, size mismatch, both.</li>
+<li>Straps stay put without digging.</li>
+<li>Movement test: arms up, bend, walk, sit.</li>
+<li>Pain, numbness, deep marks mean refit.</li>
+</ul>
+</section>
+<footer>BRAculator · A starting point, never a verdict.<br>Comfort is data. Label is costume.</footer>
+</div>
+<script>
+var CUPS=['AA','A','B','C','D','DD','E','F','FF','G','GG','H','HH','J','JJ','K','KK','L'];
+var unit='in';
+var bandSel=document.getElementById('band'),cupSel=document.getElementById('cup');
+for(var b=26;b<=52;b+=2){var o=document.createElement('option');o.value=b;o.textContent=b;bandSel.appendChild(o);}
+CUPS.forEach(function(c,i){var o=document.createElement('option');o.value=i;o.textContent=c;cupSel.appendChild(o);});
+bandSel.value='32';cupSel.value='3';
+function fmt(n){return (Math.round(n*10)/10).toString();}
+function sister(band,cupIdx,step){return {band:band+2*step,cup:cupIdx-step};}
+function valid(s){return s.band>=26&&s.band<=52&&s.cup>=0&&s.cup<CUPS.length;}
+function label(s){return s.band+CUPS[s.cup];}
+function render(band,cupIdx,why){
+document.getElementById('size').textContent=label({band:band,cup:cupIdx});
+document.getElementById('why').innerHTML=why;
+var rows='';
+[-2,-1,0,1,2].forEach(function(step){
+var s=sister(band,cupIdx,step);if(!valid(s))return;
+var feel=step===0?'Your size':(step<0?'Firmer band':'Looser band');
+var shape=step===0?'Your shape':(step<0?'Narrower, deeper cup':'Wider, shallower cup');
+rows+='<tr'+(step===0?' class="me"':'')+'><td>'+label(s)+(step===0?' <span class="pill">you</span>':'')+'</td><td>'+feel+'</td><td>'+shape+'</td></tr>';
+});
+document.getElementById('sisters').innerHTML=rows;
+try{history.replaceState(null,'','?size='+label({band:band,cup:cupIdx}));}catch(e){}
+}
+function fromKnown(){
+var band=parseInt(bandSel.value,10),cup=parseInt(cupSel.value,10);
+var up=sister(band,cup,1),down=sister(band,cup,-1);
+render(band,cup,'Sister up is <strong>'+(valid(up)?label(up):'beyond this chart')+'</strong>. Sister down is <strong>'+(valid(down)?label(down):'beyond this chart')+'</strong>. Cup volume stays near enough equal either way.');
+}
+function fromMeasure(){
+var under=parseFloat(document.getElementById('under').value);
+var bust=parseFloat(document.getElementById('bust').value);
+if(!isFinite(under)||!isFinite(bust)||under<=0||bust<=0){document.getElementById('why').textContent='Pop both measurements in first, hinny.';return;}
+var uIn=unit==='cm'?under/2.54:under;
+var bIn=unit==='cm'?bust/2.54:bust;
+var band=Math.max(26,Math.min(52,Math.round(uIn/2)*2));
+var diff=bIn-band;
+var cup=Math.max(0,Math.min(CUPS.length-1,Math.round(diff)));
+bandSel.value=String(band);cupSel.value=String(cup);
+render(band,cup,'Underbust '+fmt(uIn)+' inches rounds to band <strong>'+band+'</strong>. Bust '+fmt(bIn)+' inches minus band '+band+' gives '+fmt(diff)+' inches difference. That is cup <strong>'+CUPS[cup]+'</strong>.');
+}
+function setUnit(next){
+if(next===unit)return;
+['under','bust'].forEach(function(id){var el=document.getElementById(id),v=parseFloat(el.value);if(isFinite(v))el.value=fmt(next==='cm'?v*2.54:v/2.54);});
+unit=next;
+document.getElementById('unit-in').classList.toggle('on',unit==='in');
+document.getElementById('unit-cm').classList.toggle('on',unit==='cm');
+}
+document.getElementById('calc').addEventListener('click',fromMeasure);
+document.getElementById('unit-in').addEventListener('click',function(){setUnit('in');});
+document.getElementById('unit-cm').addEventListener('click',function(){setUnit('cm');});
+bandSel.addEventListener('change',fromKnown);
+cupSel.addEventListener('change',fromKnown);
+document.getElementById('share').addEventListener('click',function(){
+var btn=this,url=location.href;
+function done(){btn.textContent='Link copied ✓';setTimeout(function(){btn.textContent='Copy share link';},1800);}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done,function(){prompt('Copy your BRAculator link:',url);});}
+else prompt('Copy your BRAculator link:',url);
+});
+(function init(){
+var m=/[?&]size=(\d{2})(AA|DD|FF|GG|HH|JJ|KK|[A-L])/i.exec(location.search);
+if(m){var band=parseInt(m[1],10),cup=CUPS.indexOf(m[2].toUpperCase());
+if(band>=26&&band<=52&&band%2===0&&cup>=0){bandSel.value=String(band);cupSel.value=String(cup);fromKnown();return;}}
+fromMeasure();
+})();
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){navigator.serviceWorker.register('sw.js').catch(function(){});}
+</script>
+</body>
+</html>
