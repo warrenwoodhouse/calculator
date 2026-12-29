@@ -23,6 +23,10 @@ Result is a starting point, never a verdict. Brands vary. Shapes vary. Comfort i
 - `favicon.png` plus `favicon.ico` — matching favicons.
 - `manifest.webmanifest`, `sw.js`, `serviceworker.js` — offline install support.
 
+## World sizes
+
+Converts British sizing to EU, US, French, Italian, Australian / New Zealand plus Japanese sizing, vice versa. Charts vary by brand.
+
 ## Changelog
 
 • 29th December 2026: Created BRAculator. Sources gathered by Cirrus.

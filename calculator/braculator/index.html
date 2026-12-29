@@ -56,7 +56,7 @@ footer{text-align:center;color:var(--muted);margin-top:34px;font-size:.95rem;lin
 <header>
 <div class="logo"><span class="bra">BRA</span>culator</div>
 <div class="dots">( . ) ( . )</div>
-<div class="tag">Sister sizes, measurements, maths shown plainly.</div>
+<div class="tag">Sister sizes, measurements, world sizes, maths shown plainly.</div>
 </header>
 <div class="grid">
 <section class="card">
@@ -96,6 +96,20 @@ footer{text-align:center;color:var(--muted);margin-top:34px;font-size:.95rem;lin
 <table><thead><tr><th>Size</th><th>Band feel</th><th>Cup shape</th></tr></thead>
 <tbody id="sisters"></tbody></table>
 </section>
+<section class="card" style="margin-top:18px">
+<h2>World sizes</h2>
+<p>Your size converted across countries. Pick a country, pop its band plus cup in, convert back to British sizing.</p>
+<table><thead><tr><th>Country</th><th>Size</th><th>Band system</th></tr></thead><tbody id="world"></tbody></table>
+<div class="row">
+<div><label for="country">Convert from</label><select id="country">
+<option value="UK">UK</option><option value="EU">EU</option><option value="US">US</option><option value="FR">France</option><option value="IT">Italy</option><option value="AU">Australia / NZ</option><option value="JP">Japan</option>
+</select></div>
+<div><label for="fband">Band</label><input id="fband" type="number" step="1" value="70"></div>
+</div>
+<label for="fcup">Cup</label><select id="fcup"></select>
+<button type="button" class="big" id="convert">Convert to UK size</button>
+<p class="note">Charts vary by brand, Japan especially. Conversion gives nearest starting size. Comfort remains verdict.</p>
+</section>
 <section class="maths">
 <h2>The maths, plainly</h2>
 <div class="eq">Band up 2 &nbsp;→&nbsp; cup down 1</div>
@@ -128,6 +142,17 @@ function fmt(n){return (Math.round(n*10)/10).toString();}
 function sister(band,cupIdx,step){return {band:band+2*step,cup:cupIdx-step};}
 function valid(s){return s.band>=26&&s.band<=52&&s.cup>=0&&s.cup<CUPS.length;}
 function label(s){return s.band+CUPS[s.cup];}
+var SYS={
+UK:{name:'United Kingdom',band:'Inches',cups:CUPS,bandOf:function(b){return b;},toUk:function(b){return b;}},
+US:{name:'United States',band:'Inches',cups:['AA','A','B','C','D','DD','DDD','G','H','I','J','K','L','M','N','O','P'],bandOf:function(b){return b;},toUk:function(b){return b;}},
+EU:{name:'Europe (EU)',band:'Centimetres',cups:['AA','A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q'],bandOf:function(b){return 55+(b-26)*2.5;},toUk:function(b){return 26+(b-55)/2.5;}},
+FR:{name:'France',band:'Centimetres + 15',cups:['AA','A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q'],bandOf:function(b){return 70+(b-26)*2.5;},toUk:function(b){return 26+(b-70)/2.5;}},
+IT:{name:'Italy',band:'Numbered bands',cups:['AA','A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q'],bandOf:function(b){return (b-32)/2+1;},toUk:function(b){return 32+(b-1)*2;}},
+AU:{name:'Australia / New Zealand',band:'Dress-size bands',cups:CUPS,bandOf:function(b){return b-22;},toUk:function(b){return b+22;}},
+JP:{name:'Japan',band:'Centimetres',cups:['AA','A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q'],bandOf:function(b){return 55+(b-26)*2.5;},toUk:function(b){return 26+(b-55)/2.5;}}
+};
+function worldSize(code,band,cup){var y=SYS[code],b=y.bandOf(band);return (b<0?'—':fmt(b))+(y.cups[cup]||'');}
+function renderWorld(band,cup){var rows='';Object.keys(SYS).forEach(function(code){rows+='<tr><td>'+SYS[code].name+'</td><td><strong>'+worldSize(code,band,cup)+'</strong></td><td>'+SYS[code].band+'</td></tr>';});document.getElementById('world').innerHTML=rows;}
 function render(band,cupIdx,why){
 document.getElementById('size').textContent=label({band:band,cup:cupIdx});
 document.getElementById('why').innerHTML=why;
@@ -138,7 +163,7 @@ var feel=step===0?'Your size':(step<0?'Firmer band':'Looser band');
 var shape=step===0?'Your shape':(step<0?'Narrower, deeper cup':'Wider, shallower cup');
 rows+='<tr'+(step===0?' class="me"':'')+'><td>'+label(s)+(step===0?' <span class="pill">you</span>':'')+'</td><td>'+feel+'</td><td>'+shape+'</td></tr>';
 });
-document.getElementById('sisters').innerHTML=rows;
+document.getElementById('sisters').innerHTML=rows;renderWorld(band,cupIdx);
 try{history.replaceState(null,'','?size='+label({band:band,cup:cupIdx}));}catch(e){}
 }
 function fromKnown(){
@@ -170,6 +195,16 @@ document.getElementById('unit-in').addEventListener('click',function(){setUnit('
 document.getElementById('unit-cm').addEventListener('click',function(){setUnit('cm');});
 bandSel.addEventListener('change',fromKnown);
 cupSel.addEventListener('change',fromKnown);
+var countrySel=document.getElementById('country'),fcupSel=document.getElementById('fcup');
+function fillForeignCups(){fcupSel.innerHTML='';SYS[countrySel.value].cups.forEach(function(c,i){var o=document.createElement('option');o.value=i;o.textContent=c;fcupSel.appendChild(o);});fcupSel.value='3';}
+countrySel.addEventListener('change',fillForeignCups);fillForeignCups();
+document.getElementById('convert').addEventListener('click',function(){
+var code=countrySel.value,fb=parseFloat(document.getElementById('fband').value),fc=parseInt(fcupSel.value,10);
+var ukBand=Math.round(SYS[code].toUk(fb)/2)*2;
+if(!isFinite(fb)||ukBand<26||ukBand>52){document.getElementById('why').textContent='That band sits beyond this chart, hinny.';return;}
+bandSel.value=String(ukBand);cupSel.value=String(fc);
+render(ukBand,fc,SYS[code].name+' size <strong>'+fmt(fb)+SYS[code].cups[fc]+'</strong> converts nearest to British <strong>'+ukBand+CUPS[fc]+'</strong>. Sister sizes plus world sizes updated below.');
+});
 document.getElementById('share').addEventListener('click',function(){
 var btn=this,url=location.href;
 function done(){btn.textContent='Link copied ✓';setTimeout(function(){btn.textContent='Copy share link';},1800);}
